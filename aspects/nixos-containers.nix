@@ -18,6 +18,21 @@
             internalInterfaces = [ "ve-*" ];
           };
 
+          # Containers have no tailnet route of their own: traffic to another
+          # host's tailscale IP has to be masqueraded by the host, otherwise it
+          # leaves with a 10.233.x.2 source that the peer drops. networking.nat
+          # only covers the external interface, and its nftables backend
+          # rejects extraCommands, so add a small table next to nixos-nat.
+          networking.nftables.tables."nixos-containers-tailscale-nat" = {
+            family = "ip";
+            content = ''
+              chain post {
+                type nat hook postrouting priority srcnat;
+                iifname "ve-*" oifname "tailscale0" masquerade comment "containers to tailnet"
+              }
+            '';
+          };
+
           # Imperative containers are launched from the generic
           # container@.service template, which is DevicePolicy=closed with no
           # allowed devices. Grant /dev/net/tun so a container can create its
