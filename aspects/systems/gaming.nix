@@ -19,10 +19,6 @@
           "io.itch.itch"
           "io.mrarm.mcpelauncher"
           "net.retrodeck.retrodeck"
-          {
-            appId = "dev.playhorizon.Horizon";
-            origin = "flatpark";
-          }
         ];
 
         environment.systemPackages = with pkgs; [
