@@ -65,6 +65,11 @@ in
             groups.nextcloud.gid = 985;
           };
 
+          # 26.11 dropped postgresql_14, and the default still follows
+          # stateVersion (22.11), so pin the current major explicitly. The
+          # data dir is upgraded with pg_upgrade before this config is applied.
+          services.postgresql.package = pkgs.postgresql_18;
+
           services.nextcloud = {
             enable = true;
             package = pkgs.nextcloud35;
@@ -124,7 +129,8 @@ in
             };
             config = {
               dbtype = "pgsql";
-              adminpassFile = "/run/agenix/nextcloud-adminpass";
+              # The admin user is created once with `nextcloud-occ user:add`;
+              # 26.11 removed adminpassFile.
             };
             phpOptions = {
               "opcache.interned_strings_buffer" = "16";

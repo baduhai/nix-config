@@ -250,9 +250,9 @@ in
           extraModules ? [ ],
         }:
         nixpkgs.lib.nixosSystem {
-          inherit system;
           specialArgs = { inherit inputs; };
           modules = [
+            { nixpkgs.hostPlatform = system; }
             inputs.agenix.nixosModules.default
             { networking.hostName = hostname; }
             { nixpkgs.overlays = overlays; }

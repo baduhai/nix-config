@@ -34,7 +34,7 @@
 
       programs.nixos-cli = {
         enable = true;
-        config = {
+        settings = {
           ignore_dirty_tree = true;
           apply = {
             reexec_as_root = true;
