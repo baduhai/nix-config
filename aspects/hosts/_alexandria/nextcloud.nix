@@ -7,7 +7,7 @@
 let
   mkNginxVHosts = inputs.self.lib.mkNginxVHosts;
   mkContainer = inputs.self.lib.mkContainer;
-  # Kept out of the container's own `pkgs` (which comes from nixpkgs-stable-small):
+  # Kept out of the container's own `pkgs` (which comes from nixpkgs-stable):
   # reading the container's pkgs to set its platform would be a cycle.
   hostPkgs = pkgs;
 in
@@ -133,9 +133,7 @@ in
         };
     })
     // {
-      # alexandria runs stable, but nextcloud only needs a handful of packages:
-      # take it from the reduced-build channel (fewer Hydra builds, so the
-      # container's closure stays small).
-      nixpkgs = inputs.nixpkgs-stable-small.outPath;
+      # alexandria runs stable, and the container follows the same channel.
+      nixpkgs = inputs.nixpkgs-stable.outPath;
     };
 }
