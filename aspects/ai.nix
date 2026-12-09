@@ -151,6 +151,8 @@
             "input.submit" = "ctrl+return";
             "input.newline" = "return,shift+return,alt+return,ctrl+j";
           };
+          # Show pasted text in full instead of the compact "[Pasted ~N lines]" placeholder.
+          prompt.paste = "full";
           # Keep reasoning blocks hidden by default.
           session.thinking = "hide";
           # Only copy when explicitly asked; selecting text to inspect it
