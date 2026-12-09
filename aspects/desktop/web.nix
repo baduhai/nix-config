@@ -21,5 +21,8 @@
           origin = "flatpark";
         }
       ];
+
+      # ZapFast must reach files anywhere in $HOME (attach/save in chats).
+      services.flatpak.overrides."rocks.zapfast.ZapFast".Context.filesystems = ["home"];
     };
 }
