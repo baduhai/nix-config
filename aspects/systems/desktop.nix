@@ -16,13 +16,13 @@
           inputs.nix-flatpak.nixosModules.nix-flatpak
         ]
         ++ (with inputs.self.modules.nixos; [
+          bootvine
           media
           productivity
           web
         ]);
 
         boot = {
-          plymouth.enable = true;
           loader.efi.efiSysMountPoint = "/boot/efi";
           kernelPackages = pkgs.linuxPackages_xanmod_latest;
           extraModprobeConfig = ''
@@ -33,10 +33,8 @@
           };
           kernelParams = [
             "quiet"
-            "splash"
             "i2c-dev"
             "i2c-piix4"
-            "loglevel=3"
             "udev.log_priority=3"
             "rd.udev.log_level=3"
             "rd.systemd.show_status=false"
