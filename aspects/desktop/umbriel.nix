@@ -38,6 +38,19 @@
         ];
 
         betterNautilus = inputs.better-nautilus.packages.${pkgs.stdenv.hostPlatform.system}.nautilus;
+
+        # Upstream foot ships launcher entries for its client/server mode
+        # (`foot --server` plus `footclient`). Those only work once the
+        # foot-server socket is enabled, so in a normal session they open
+        # nothing; drop the entries but keep the binaries and systemd units.
+        # symlinkJoin rather than an override, so the PGO build stays cached.
+        footNoExtras = pkgs.symlinkJoin {
+          name = "foot";
+          paths = [ pkgs.foot ];
+          postBuild = ''
+            rm -f $out/share/applications/footclient.desktop $out/share/applications/foot-server.desktop
+          '';
+        };
       in
       {
         imports = [
@@ -94,6 +107,7 @@
 
         environment = {
           sessionVariables = {
+            TERMINAL = "foot";
             XCURSOR_THEME = "Breeze_Light";
             XCURSOR_SIZE = "24";
           };
@@ -107,7 +121,7 @@
               morewaita-icon-theme
               adw-gtk3
               gsettings-desktop-schemas
-              ghostty
+              footNoExtras
               # Resolves the XDG default terminal for `Terminal=true` launchers.
               xdg-terminal-exec
               glib
