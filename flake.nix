@@ -32,6 +32,13 @@
     nixos-cli.url = "github:nix-community/nixos-cli";
     nix-flatpak.url = "github:gmodena/nix-flatpak/main";
     stylix.url = "github:danth/stylix";
+    # Upstream, not nixpkgs: the module there has no kmscon support, and kmscon
+    # is what gives bootvine its TrueType/truecolor look. The upstream module
+    # disables the nixpkgs `services.bootvine` module itself.
+    bootvine = {
+      url = "git+https://codeberg.org/wvhulle/bootvine?ref=refs/tags/v0.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # nixos/hm program modules
     nix-ai-tools.url = "github:numtide/llm-agents.nix";
