@@ -13,6 +13,10 @@
           ++ (with inputs.nix-ai-tools.packages.${pkgs.stdenv.hostPlatform.system}; [
             # OpenCode v2 installs as `opencode2`; the sleep-inhibit plugin needs >=2.0.14.
             opencode2
+            # Hermes Agent's Electron desktop shell: same agent, config and
+            # sessions as the CLI, with a GUI. Upstream ships no Linux package,
+            # so this is the llm-agents.nix build.
+            hermes-desktop
           ]);
 
         nix.settings = {
