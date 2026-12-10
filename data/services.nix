@@ -41,15 +41,18 @@
       host = "trantor";
     }
     {
-      name = "silverbullet";
-      domain = "notes.baduhai.dev";
-      host = "alexandria";
-      public = false;
-    }
-    {
       name = "pocket-id";
       domain = "auth.baduhai.dev";
       host = "trantor";
+      public = false;
+    }
+    # Appended, never inserted: terranix names DNS records by list position
+    # (service_<index>), so an entry added mid-list renumbers everything after
+    # it and terraform would recreate those records.
+    {
+      name = "silverbullet";
+      domain = "notes.baduhai.dev";
+      host = "alexandria";
       public = false;
     }
   ];
