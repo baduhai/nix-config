@@ -4,7 +4,7 @@
   perSystem =
     { pkgs, ... }:
     let
-      version = "3.6.1";
+      version = "3.7.0";
       runtimeLibs = with pkgs; [
         vulkan-loader
         openblas
@@ -45,8 +45,8 @@
         # Upstream publishes a self-contained Linux binary. Pinned by hash, so
         # this is a download + patchelf, not a Rust/Vulkan build.
         src = pkgs.fetchurl {
-          url = "https://anoma.ly/release/hex/files/e0bd0e0806a1d644ac412c62795f12af441688d219904131957c23d5996ad41b/hex";
-          hash = "sha256-4L0OCAah1kSsQSxieV8Sr0QWiNIZkEExlXwj1Zlq1Bs=";
+          url = "https://anoma.ly/release/hex/files/3a9255d36c1bd3a497aa02472f173f80e0ca0f5bfd7aa3e97ead5d4b578f6fb9/hex";
+          hash = "sha256-OpJV02wb06SXqgJHLxc/gODKD1v9eqPpfq1dS1ePb7k=";
         };
 
         nativeBuildInputs = [
