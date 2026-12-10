@@ -3,7 +3,7 @@
 {
   hosts = {
     alexandria = {
-      lanIP = "192.168.15.142";
+      lanIP = "192.168.0.2";
       tailscaleIP = "100.76.19.50";
     };
     trantor = {
