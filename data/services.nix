@@ -41,6 +41,12 @@
       host = "trantor";
     }
     {
+      name = "silverbullet";
+      domain = "notes.baduhai.dev";
+      host = "alexandria";
+      public = false;
+    }
+    {
       name = "pocket-id";
       domain = "auth.baduhai.dev";
       host = "trantor";

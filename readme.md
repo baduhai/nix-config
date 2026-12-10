@@ -43,6 +43,7 @@ Public services are exposed through trantor's nginx (DNS is pointed at trantor);
 | Nextcloud | cloud.baduhai.dev | alexandria | Public |
 | Jellyfin | jellyfin.baduhai.dev | alexandria | LAN/Tailscale |
 | Fusion (RSS) | rss.baduhai.dev | trantor | LAN/Tailscale |
+| SilverBullet | notes.baduhai.dev | alexandria | LAN/Tailscale |
 
 ## Features
 

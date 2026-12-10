@@ -52,4 +52,9 @@ in
     rotterdam-user
     alexandria
   ];
+  "silverbullet-adminpass.age".publicKeys = [
+    io-user
+    rotterdam-user
+    alexandria
+  ];
 }
