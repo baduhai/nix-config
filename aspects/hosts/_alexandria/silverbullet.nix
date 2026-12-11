@@ -49,7 +49,11 @@ in
 
   containers.silverbullet = mkContainer {
     index = 7;
-    config = { ... }: {
+    config = { pkgs, ... }: {
+      # SilverBullet keeps page history in a git repository inside the space;
+      # without git on PATH it warns and silently drops managed revisions.
+      environment.systemPackages = [ pkgs.git ];
+
       # SilverBullet 2.x keeps its whole server state (accounts, spaces,
       # OIDC provider including the client secret) in this data folder, so it
       # is the one thing that must survive: it lives in the container root,
