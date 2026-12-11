@@ -50,8 +50,11 @@ in
   containers.silverbullet = mkContainer {
     index = 7;
     config = { pkgs, ... }: {
-      # SilverBullet keeps page history in a git repository inside the space;
-      # without git on PATH it warns and silently drops managed revisions.
+      # SilverBullet keeps page history in a git repository inside the space.
+      # The service runs with a minimal PATH, so git has to be added to it
+      # explicitly; without it the server logs "Managed revisions configured
+      # but git is not installed" and drops page history.
+      systemd.services.silverbullet.path = [ pkgs.git ];
       environment.systemPackages = [ pkgs.git ];
 
       # SilverBullet 2.x keeps its whole server state (accounts, spaces,
