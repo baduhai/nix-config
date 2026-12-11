@@ -1,11 +1,16 @@
 {
   inputs,
+  pkgs,
   ...
 }:
 
 let
   mkNginxVHosts = inputs.self.lib.mkNginxVHosts;
   mkContainer = inputs.self.lib.mkContainer;
+  # The container evaluates its own nixpkgs instance, which does not carry the
+  # host's overlays. packages/silverbullet.nix (3.0.1, needed for MCP) is such
+  # an overlay, so hand the host's package over explicitly.
+  hostPkgs = pkgs;
 in
 
 {
@@ -57,12 +62,13 @@ in
       systemd.services.silverbullet.path = [ pkgs.git ];
       environment.systemPackages = [ pkgs.git ];
 
-      # SilverBullet 2.x keeps its whole server state (accounts, spaces,
+      # SilverBullet keeps its whole server state (accounts, spaces,
       # OIDC provider including the client secret) in this data folder, so it
       # is the one thing that must survive: it lives in the container root,
       # which nixos-container keeps at /var/lib/nixos-containers/silverbullet.
       services.silverbullet = {
         enable = true;
+        package = hostPkgs.silverbullet;
         listenAddress = "0.0.0.0";
         listenPort = 3000;
         spaceDir = "/var/lib/silverbullet";
