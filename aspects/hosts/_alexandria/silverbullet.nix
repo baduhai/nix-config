@@ -1,16 +1,19 @@
 {
   inputs,
-  pkgs,
   ...
 }:
 
 let
   mkNginxVHosts = inputs.self.lib.mkNginxVHosts;
-  mkContainer = inputs.self.lib.mkContainer;
-  # The container evaluates its own nixpkgs instance, which does not carry the
-  # host's overlays. packages/silverbullet.nix (3.0.1, needed for MCP) is such
-  # an overlay, so hand the host's package over explicitly.
-  hostPkgs = pkgs;
+
+  # The upstream image, pinned by digest: `latest` and `3.0.1` resolve to the
+  # same image today and a tag would move underneath us. It carries the static
+  # /silverbullet binary plus Chromium, which is what enables the Runtime API
+  # (and with it the `lua` and `screenshot` MCP tools).
+  image = "ghcr.io/silverbulletmd/silverbullet@sha256:c6604f0daef79a842bbee366abb843f88723c4b0504549078da56778a9d854b4";
+
+  # Numeric owner of the data folder; docker-entrypoint.sh drops to PUID/PGID.
+  dataUid = 998;
 in
 
 {
@@ -23,13 +26,13 @@ in
         client_max_body_size 100M;
       '';
       locations."/" = {
-        proxyPass = "http://10.233.7.2:3000";
+        proxyPass = "http://127.0.0.1:3000";
       };
       # An event stream has to reach the browser unbuffered: if a proxy buffers
       # or compresses it, the 30s keep-alive pings never arrive and live
       # updating silently degrades to polling.
       locations."/.events" = {
-        proxyPass = "http://10.233.7.2:3000";
+        proxyPass = "http://127.0.0.1:3000";
         extraConfig = ''
           proxy_http_version 1.1;
           proxy_set_header Connection "";
@@ -44,35 +47,31 @@ in
   };
 
   # The initial local administrator is created once, out of band, with
-  # `silverbullet setup` (see the commit that introduced this module). Its
-  # password lives in agenix so it is recoverable: the local admin is the only
-  # way into the dashboard until an SSO account exists, and the way back in if
-  # Pocket ID is ever unreachable.
+  # `silverbullet setup`. Its password lives in agenix so it is recoverable:
+  # the local admin is the only way into the dashboard if Pocket ID is ever
+  # unreachable.
   age.secrets.silverbullet-adminpass = {
     file = "${inputs.self}/secrets/silverbullet-adminpass.age";
   };
 
-  containers.silverbullet = mkContainer {
-    index = 7;
-    config = { pkgs, ... }: {
-      # SilverBullet keeps page history in a git repository inside the space.
-      # The service runs with a minimal PATH, so git has to be added to it
-      # explicitly; without it the server logs "Managed revisions configured
-      # but git is not installed" and drops page history.
-      systemd.services.silverbullet.path = [ pkgs.git ];
-      environment.systemPackages = [ pkgs.git ];
+  # Accounts, spaces, the OIDC provider (with its client secret) and the MCP
+  # grants all live in the data folder, so it is the one thing that has to
+  # survive. Only the app port is published, and only on loopback: the host's
+  # nginx terminates TLS in front of it.
+  systemd.tmpfiles.rules = [
+    "d /var/lib/silverbullet 0700 ${toString dataUid} ${toString dataUid} - -"
+  ];
 
-      # SilverBullet keeps its whole server state (accounts, spaces,
-      # OIDC provider including the client secret) in this data folder, so it
-      # is the one thing that must survive: it lives in the container root,
-      # which nixos-container keeps at /var/lib/nixos-containers/silverbullet.
-      services.silverbullet = {
-        enable = true;
-        package = hostPkgs.silverbullet;
-        listenAddress = "0.0.0.0";
-        listenPort = 3000;
-        spaceDir = "/var/lib/silverbullet";
+  virtualisation.oci-containers = {
+    backend = "podman";
+    containers.silverbullet = {
+      inherit image;
+      environment = {
+        PUID = toString dataUid;
+        PGID = toString dataUid;
       };
+      volumes = [ "/var/lib/silverbullet:/data" ];
+      ports = [ "127.0.0.1:3000:3000" ];
     };
   };
 }
