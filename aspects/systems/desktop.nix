@@ -201,6 +201,7 @@ in
 
     homeManager.desktop =
       {
+        lib,
         pkgs,
         ...
       }:
@@ -217,6 +218,21 @@ in
         };
 
         fonts.fontconfig.enable = true;
+
+        # Flatpak keeps a separate fontconfig cache per app. Fonts in
+        # /nix/store have fixed mtimes, so adding a family (e.g. Noto CJK)
+        # does not invalidate an already-created cache; apps keep showing
+        # tofu even though Flatpak mounts the new fonts. Refresh only the
+        # apps that have been launched before (a fresh app scans on startup).
+        home.activation.refreshFlatpakFontCache = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          for cache in "$HOME"/.var/app/*/cache/fontconfig; do
+            [ -d "$cache" ] || continue
+            app=''${cache#"$HOME"/.var/app/}
+            app=''${app%%/*}
+            ${pkgs.flatpak}/bin/flatpak run --command=fc-cache "$app" \
+              -f /run/host/fonts /run/host/user-fonts >/dev/null 2>&1 || true
+          done
+        '';
 
         nix.package = pkgs.nix;
 
