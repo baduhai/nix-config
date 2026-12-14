@@ -2,19 +2,6 @@
   inputs,
   ...
 }:
-
-let
-  # One set of engines for both fcitx5 packages (system and home-manager) so
-  # they resolve to the same store path.
-  fcitx5Addons =
-    pkgs: with pkgs; [
-      qt6Packages.fcitx5-chinese-addons # Pinyin and other Chinese tables
-      fcitx5-chewing # Zhuyin (Traditional Chinese)
-      fcitx5-rime # Rime (Pinyin, Bopomofo, Cangjie, ... schemas)
-      fcitx5-mozc # Japanese
-      fcitx5-hangul # Korean
-    ];
-in
 {
   flake.modules = {
     nixos.desktop =
@@ -36,7 +23,12 @@ in
         ]);
 
         boot = {
-          loader.efi.efiSysMountPoint = "/boot/efi";
+          loader = {
+            efi.efiSysMountPoint = "/boot/efi";
+            # The ESP is only ~500 MiB and every generation adds a ~75 MiB
+            # initrd. Keep a few fallback entries instead of filling it up.
+            systemd-boot.configurationLimit = 4;
+          };
           kernelPackages = pkgs.linuxPackages_xanmod_latest;
           extraModprobeConfig = ''
             options bluetooth disable_ertm=1
@@ -130,50 +122,6 @@ in
 
         security.rtkit.enable = true; # Needed for pipewire to acquire realtime priority
 
-        i18n = {
-          # Keep the whole CJK family available for programs and sessions that
-          # switch language (browsers, editors, `LANG=...`), without changing
-          # the system's English/Portuguese locale defaults.
-          extraLocales = [
-            "ja_JP.UTF-8/UTF-8"
-            "ko_KR.UTF-8/UTF-8"
-            "zh_CN.UTF-8/UTF-8"
-            "zh_HK.UTF-8/UTF-8"
-            "zh_TW.UTF-8/UTF-8"
-          ];
-
-          # The desktops are Wayland-only, so let fcitx5 use the compositor's
-          # text-input protocol instead of forcing the GTK/Qt IM modules.
-          inputMethod = {
-            enable = true;
-            type = "fcitx5";
-            fcitx5 = {
-              waylandFrontend = true;
-              addons = fcitx5Addons pkgs;
-
-              # Without a profile fcitx5 starts with only the US keyboard,
-              # even though the engines are installed. Start on US and make
-              # Chinese, Japanese and Korean selectable from the tray.
-              # Kept system-wide (not via home-manager) so the user's own
-              # ~/.config/fcitx5/profile stays writable from fcitx5-configtool.
-              settings.inputMethod = {
-                GroupOrder."0" = "Default";
-                "Groups/0" = {
-                  Name = "Default";
-                  "Default Layout" = "us";
-                  DefaultIM = "keyboard-us";
-                };
-                "Groups/0/Items/0".Name = "keyboard-us";
-                "Groups/0/Items/1".Name = "pinyin";
-                "Groups/0/Items/2".Name = "rime";
-                "Groups/0/Items/3".Name = "chewing";
-                "Groups/0/Items/4".Name = "mozc";
-                "Groups/0/Items/5".Name = "hangul";
-              };
-            };
-          };
-        };
-
         programs = {
           dconf.enable = true;
           appimage = {
@@ -207,15 +155,6 @@ in
       }:
       {
         imports = with inputs.self.modules.homeManager; [ media ];
-
-        i18n.inputMethod = {
-          enable = true;
-          type = "fcitx5";
-          fcitx5 = {
-            waylandFrontend = true;
-            addons = fcitx5Addons pkgs;
-          };
-        };
 
         fonts.fontconfig.enable = true;
 
