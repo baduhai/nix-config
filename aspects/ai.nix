@@ -13,6 +13,13 @@
             opencode2
           ]);
 
+        services.flatpak.packages = [
+          {
+            appId = "com.nousresearch.hermes-light";
+            origin = "flatpark";
+          }
+        ];
+
         nix.settings = {
           extra-substituters = [ "https://cache.numtide.com" ];
           extra-trusted-public-keys = [
