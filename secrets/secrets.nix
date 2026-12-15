@@ -57,10 +57,4 @@ in
     rotterdam-user
     alexandria
   ];
-  "ntfy-alerts-env.age".publicKeys = [
-    io-user
-    rotterdam-user
-    alexandria
-    trantor
-  ];
 }

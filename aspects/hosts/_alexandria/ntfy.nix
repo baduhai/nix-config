@@ -6,16 +6,6 @@ let
   # Kept out of the container's own `pkgs` (stable) for the same reason as
   # jellyfin.nix/nextcloud.nix: reading it to set the platform would cycle.
   hostPkgs = pkgs;
-
-  # Passwords are 48 random hex characters generated out-of-band; only their
-  # bcrypt hashes belong in the store. The plaintexts live in the agenix
-  # secret `ntfy-alerts-env` (host alert scripts) and in terry's Hermes env
-  # file, never in this repo.
-  authUsers = [
-    "alerts:$2a$10$pDoD1yh8laaMth2f54tJJuMBLCtxvc8RELxz7Yjh9e1ecG5ZRCQUq:user"
-    "hermes:$2a$10$ZyLqkI8Lru.7VBTDEGawtuuIa5UtVpErxk6HpGXCkg7hW3n.Jt3Mm:user"
-    "phone:$2a$10$A3X6dYRNW9gE8d.EKH82kOuqQ2Sotmk55kl0R8xNuAKsQBpjoImgC:user"
-  ];
 in
 {
   services.nginx.virtualHosts = mkNginxVHosts {
@@ -59,15 +49,10 @@ in
               listen-http = ":2586";
               behind-proxy = true;
               cache-duration = "12h";
-              auth-default-access = "deny-all";
-              auth-users = authUsers;
-              # access is <user>:<topic>:<permission>.
-              auth-access = [
-                "alerts:alerts:wo" # host alert scripts: publish only
-                "hermes:hermes:rw" # Hermes agent: subscribe + publish
-                "phone:alerts:ro" # phone: read system alerts
-                "phone:hermes:rw" # phone: chat back to Hermes
-              ];
+              # No accounts or ACLs on purpose: the only route in is the
+              # tailnet (DNS points at alexandria's tailscale IP), same trust
+              # boundary as the rest of baduhai.dev's private services.
+              auth-default-access = "read-write";
             };
           };
         };

@@ -3,16 +3,20 @@
 {
   flake.modules.nixos.alerts =
     {
-      config,
       lib,
       pkgs,
       options,
       ...
     }:
     let
-      # Posts one message to the ntfy `alerts` topic. Credentials and URL come
-      # from the agenix env file so they never enter the Nix store; the unit
-      # that calls it loads that file via EnvironmentFile.
+      # Topic URL comes from data/services.nix like every other service
+      # reference. ntfy has no auth: it is reachable only over the tailnet.
+      ntfyService = lib.findFirst (s: s.name == "ntfy") (
+        throw "alerts module: no `ntfy` entry in data/services.nix"
+      ) inputs.self.services;
+      ntfyTopicUrl = "https://${ntfyService.domain}/alerts";
+
+      # Posts one message to the ntfy `alerts` topic.
       ntfyAlert = pkgs.writeShellApplication {
         name = "ntfy-alert";
         runtimeInputs = [
@@ -38,12 +42,11 @@
           fi
           message="$*"
           curl -fsS --max-time 15 \
-            -u "$NTFY_AUTH" \
             -H "Title: $title" \
             -H "Priority: $priority" \
             -H "Tags: $tags" \
             --data-binary "$message" \
-            "$NTFY_SERVER_URL/$NTFY_TOPIC" >/dev/null
+            "${ntfyTopicUrl}" >/dev/null
         '';
       };
 
@@ -100,40 +103,33 @@
     in
     lib.mkMerge [
       {
-      age.secrets.ntfy-alerts-env = {
-        file = "${inputs.self}/secrets/ntfy-alerts-env.age";
-        mode = "0400";
-      };
+        environment.systemPackages = [ ntfyAlert ];
 
-      environment.systemPackages = [ ntfyAlert ];
-
-      systemd.services.systemd-failure-alert = {
-        description = "Report failed systemd units to ntfy";
-        wantedBy = [ "multi-user.target" ];
-        after = [ "network-online.target" ];
-        wants = [ "network-online.target" ];
-        serviceConfig = {
-          Type = "oneshot";
-          StateDirectory = "systemd-failure-alert";
-          EnvironmentFile = config.age.secrets.ntfy-alerts-env.path;
-          ExecStart = "${failureWatcher}/bin/systemd-failure-alert";
-          ProtectHome = true;
-          PrivateTmp = true;
-          NoNewPrivileges = true;
+        systemd.services.systemd-failure-alert = {
+          description = "Report failed systemd units to ntfy";
+          wantedBy = [ "multi-user.target" ];
+          after = [ "network-online.target" ];
+          wants = [ "network-online.target" ];
+          serviceConfig = {
+            Type = "oneshot";
+            StateDirectory = "systemd-failure-alert";
+            ExecStart = "${failureWatcher}/bin/systemd-failure-alert";
+            ProtectHome = true;
+            PrivateTmp = true;
+            NoNewPrivileges = true;
+          };
         };
-      };
 
-      systemd.timers.systemd-failure-alert = {
-        description = "Watch for failed systemd units";
-        wantedBy = [ "timers.target" ];
-        timerConfig = {
-          Unit = "systemd-failure-alert.service";
-          OnBootSec = "2min";
-          OnUnitActiveSec = "1min";
-          AccuracySec = "10s";
+        systemd.timers.systemd-failure-alert = {
+          description = "Watch for failed systemd units";
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            Unit = "systemd-failure-alert.service";
+            OnBootSec = "2min";
+            OnUnitActiveSec = "1min";
+            AccuracySec = "10s";
+          };
         };
-      };
-
       }
       # trantor's root is ephemeral: keep the "already alerted" state across
       # reboots so a persistent failure does not re-notify every boot.
