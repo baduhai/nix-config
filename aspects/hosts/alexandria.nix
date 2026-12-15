@@ -13,6 +13,7 @@ in
       server
       # other aspects
       fwupd
+      alerts
       nixos-containers
       podman
     ];

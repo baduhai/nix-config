@@ -55,5 +55,11 @@
       host = "alexandria";
       public = false;
     }
+    {
+      name = "ntfy";
+      domain = "ntfy.baduhai.dev";
+      host = "alexandria";
+      public = false;
+    }
   ];
 }

@@ -14,6 +14,7 @@ in
       # base aspects
       server
       # other aspects
+      alerts
       nixos-containers
     ];
   };
