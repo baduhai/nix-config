@@ -78,7 +78,7 @@
             [ -n "$unit" ] || continue
             result=$(systemctl show "$unit" -p Result --value --no-pager 2>/dev/null || true)
             if ! ntfy-alert -t "$host: $unit failed" -p high -g rotating_light \
-                "$unit is in failed state (Result=$result)."; then
+                "$host: $unit is in failed state (Result=$result)."; then
               failed=1
             fi
           done < <(comm -13 <(printf '%s\n' "$previous") <(printf '%s\n' "$current"))
@@ -86,7 +86,7 @@
           while IFS= read -r unit; do
             [ -n "$unit" ] || continue
             if ! ntfy-alert -t "$host: $unit recovered" -g white_check_mark \
-                "$unit is no longer failed."; then
+                "$host: $unit is no longer failed."; then
               failed=1
             fi
           done < <(comm -23 <(printf '%s\n' "$previous") <(printf '%s\n' "$current"))
