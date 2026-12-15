@@ -118,6 +118,7 @@
               kdePackages.breeze
               kdePackages.kwallet
               adwaita-icon-theme
+              bitwarden-cli
               morewaita-icon-theme
               adw-gtk3
               gsettings-desktop-schemas
