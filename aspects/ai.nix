@@ -11,6 +11,7 @@
           ])
           ++ (with inputs.nix-ai-tools.packages.${pkgs.stdenv.hostPlatform.system}; [
             opencode2
+            opencode2-desktop
           ]);
 
         services.flatpak.packages = [
