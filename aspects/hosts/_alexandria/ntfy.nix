@@ -14,7 +14,7 @@ let
   authUsers = [
     "alerts:$2a$10$pDoD1yh8laaMth2f54tJJuMBLCtxvc8RELxz7Yjh9e1ecG5ZRCQUq:user"
     "hermes:$2a$10$ZyLqkI8Lru.7VBTDEGawtuuIa5UtVpErxk6HpGXCkg7hW3n.Jt3Mm:user"
-    "phone:$2a$10$u0FrAHXvC1vNS5C5jE.zMOCcktTdCws2W6gKKOk98gVUG4wuHymhC:user"
+    "phone:$2a$10$A3X6dYRNW9gE8d.EKH82kOuqQ2Sotmk55kl0R8xNuAKsQBpjoImgC:user"
   ];
 in
 {
