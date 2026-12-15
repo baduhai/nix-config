@@ -20,6 +20,12 @@ in
           proxy_http_version 1.1;
           proxy_buffering off;
           proxy_request_buffering off;
+          # The Android app's instant delivery uses the /<topic>/ws WebSocket;
+          # recommendedProxySettings does not forward the upgrade headers, so
+          # without these the handshake reaches ntfy as plain HTTP (40016) and
+          # the app falls back to a keep-alive HTTP stream.
+          proxy_set_header Upgrade $http_upgrade;
+          proxy_set_header Connection $connection_upgrade;
           # Host/X-Forwarded-* come from recommendedProxySettings; adding a
           # second Host header makes ntfy's Go server answer 400.
           proxy_read_timeout 3m;
