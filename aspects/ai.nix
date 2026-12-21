@@ -11,7 +11,7 @@
           ])
           ++ (with inputs.nix-ai-tools.packages.${pkgs.stdenv.hostPlatform.system}; [
             opencode
-            opencode
+            opencode-desktop
           ]);
 
         nix.settings = {
