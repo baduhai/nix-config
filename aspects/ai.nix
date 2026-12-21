@@ -3,21 +3,6 @@
   flake.modules = {
     nixos.ai =
       { inputs, pkgs, ... }:
-      let
-        # Electron on Linux reveals the default application menu on Alt, which
-        # clashes with Alt push-to-talk. Patch the desktop main bundle to remove
-        # the menu once the app is ready.
-        opencode2-desktop =
-          inputs.nix-ai-tools.packages.${pkgs.stdenv.hostPlatform.system}.opencode2-desktop.overrideAttrs
-            (old: {
-              nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.nodejs ];
-              postInstall = (old.postInstall or "") + ''
-                asar="$out/libexec/opencode2-desktop/resources/app.asar"
-                chmod u+w "$asar"
-                ${pkgs.nodejs}/bin/node ${../packages/opencode2-desktop-patch-menu.js} "$asar"
-              '';
-            });
-      in
       {
         environment.systemPackages =
           (with pkgs; [
@@ -25,8 +10,8 @@
             hex
           ])
           ++ (with inputs.nix-ai-tools.packages.${pkgs.stdenv.hostPlatform.system}; [
-            opencode2
-            opencode2-desktop
+            opencode
+            opencode
           ]);
 
         nix.settings = {
