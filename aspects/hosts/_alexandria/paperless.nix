@@ -54,7 +54,9 @@ in
           PAPERLESS_AI_LLM_MODEL = "mimo-v2.6-flash";
           PAPERLESS_AI_LLM_ALLOW_INTERNAL_ENDPOINTS = false;
           # OpenCode Go requires a session header on chat requests.
-          PAPERLESS_AI_LLM_EXTRA_PARAMS.extra_headers.x-opencode-session = "paperless-alexandria";
+          PAPERLESS_AI_LLM_EXTRA_PARAMS = builtins.toJSON {
+            extra_headers.x-opencode-session = "paperless-alexandria";
+          };
         };
       };
       systemd.services = lib.genAttrs [ "paperless-web" "paperless-task-queue" ] (_: {
