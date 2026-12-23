@@ -93,11 +93,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1794318425,
-        "narHash": "sha256-T5Dnp/nZm1MW7hqsFyyrbGUCPxszFFoDRZ2ZR4zlfeI=",
+        "lastModified": 1798061403,
+        "narHash": "sha256-azcLdYtCd+HnycjFrJlsSqM7gEa3+4uK8KlyaJ9mPHk=",
         "ref": "refs/heads/main",
-        "rev": "eb210d3284baeed21995200d38f957649820f3a6",
-        "revCount": 42,
+        "rev": "bc7f1fa5ac97f370a99531f360961d69af346f57",
+        "revCount": 43,
         "type": "git",
         "url": "https://git.baduhai.dev/baduhai/better-nautilus.git"
       },

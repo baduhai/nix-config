@@ -35,6 +35,9 @@
               origin = "kyllene";
             }
           ];
+
+          # Attachments are read directly from disk (drag and drop).
+          overrides."app.kyllene.Kyllene".Context.filesystems = [ "home" ];
         };
       };
     homeManager.ai =
