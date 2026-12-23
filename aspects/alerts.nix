@@ -123,6 +123,8 @@
       # or an unpublished container port is caught, not just a failed unit.
       # `unit` is only for the alert text: knowing whether systemd thinks the
       # unit is active is what makes a silent 502 diagnosable from the phone.
+      # Probe lines are tab-separated: `ok` is a regex and the 2xx-or-3xx
+      # default contains `|`, which would split into the unit column.
       probes = {
         forgejo = {
           path = "/api/v1/version";
@@ -193,7 +195,7 @@
           p = probeFor s;
           unitPart = if unit == "" then p.unit else unit;
         in
-        "${key}|${label}|${s.domain}|${base}|${p.path}|${p.ok}|${unitPart}";
+        "${key}\t${label}\t${s.domain}\t${base}\t${p.path}\t${p.ok}\t${unitPart}";
       probeLines = lib.concatStringsSep "\n" (
         map
           (s: probeLine {
@@ -217,7 +219,7 @@
           # The mirror lives outside data/services.nix (it is not a service the
           # tailnet is meant to discover), but losing it blinds the alert path
           # when alexandria is down, so trantor watches it like its own.
-          "ntfy-mirror|ntfy-mirror|ntfy-mirror|${ntfyMirrorBase}|/v1/health|200|container@ntfy-mirror"
+          "ntfy-mirror\tntfy-mirror\tntfy-mirror\t${ntfyMirrorBase}\t/v1/health\t200\tcontainer@ntfy-mirror"
         ]
       );
 
@@ -243,7 +245,7 @@
           threshold=3
           failed=0
 
-          while IFS='|' read -r key label domain base path ok unit; do
+          while IFS=$'\t' read -r key label domain base path ok unit; do
             [ -n "$key" ] || continue
             url="$base$path"
             code=$(curl -sk -o /dev/null -m 10 -w '%{http_code}' \
