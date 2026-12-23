@@ -17,7 +17,16 @@
       ) inputs.self.services;
       ntfyTopicUrl = "https://${ntfyService.domain}/alerts";
 
-      # Posts one message to the ntfy `alerts` topic.
+      # The internal mirror ntfy on trantor (aspects/hosts/_trantor/ntfy-mirror.nix):
+      # every alert is published to both buses, so an alert about one server
+      # still arrives when the other server (or the primary's nginx) is down.
+      ntfyMirrorBase = "http://${inputs.self.hosts.trantor.tailscaleIP}:2587";
+      ntfyMirrorUrl = "${ntfyMirrorBase}/alerts";
+
+      # Posts one message to the ntfy `alerts` topic on every bus. Success is
+      # "at least one bus took it": the primary alone when trantor is down, the
+      # mirror alone when alexandria is down, both normally. Only when neither
+      # accepts it does the caller retry on its next tick.
       ntfyAlert = pkgs.writeShellApplication {
         name = "ntfy-alert";
         runtimeInputs = [
@@ -42,12 +51,18 @@
             exit 2
           fi
           message="$*"
-          curl -fsS --max-time 15 \
-            -H "Title: $title" \
-            -H "Priority: $priority" \
-            -H "Tags: $tags" \
-            --data-binary "$message" \
-            "${ntfyTopicUrl}" >/dev/null
+          sent=0
+          for url in "${ntfyTopicUrl}" "${ntfyMirrorUrl}"; do
+            if curl -fsS --max-time 15 \
+              -H "Title: $title" \
+              -H "Priority: $priority" \
+              -H "Tags: $tags" \
+              --data-binary "$message" \
+              "$url" >/dev/null; then
+              sent=1
+            fi
+          done
+          [ "$sent" -eq 1 ]
         '';
       };
 
@@ -198,6 +213,12 @@
             unit = "-"; # remote unit state is not knowable from here
           })
           remoteServices
+        ++ lib.optionals (config.networking.hostName == "trantor") [
+          # The mirror lives outside data/services.nix (it is not a service the
+          # tailnet is meant to discover), but losing it blinds the alert path
+          # when alexandria is down, so trantor watches it like its own.
+          "ntfy-mirror|ntfy-mirror|ntfy-mirror|${ntfyMirrorBase}|/v1/health|200|container@ntfy-mirror"
+        ]
       );
 
       # Availability watcher: probes every service this host serves through its
