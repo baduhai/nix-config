@@ -52,6 +52,9 @@ in
     rotterdam-user
     alexandria
   ];
+  "paperless-ai.env.age".publicKeys = [
+    alexandria
+  ];
   "paperless-oidc.env.age".publicKeys = [
     io-user
     rotterdam-user
