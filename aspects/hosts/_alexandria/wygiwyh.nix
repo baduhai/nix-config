@@ -30,6 +30,10 @@ in
     enable = true;
     package = pkgs.postgresql_18;
     enableTCPIP = true;
+    # NixOS's PostgreSQL module binds all interfaces when TCP is enabled.
+    # Only the application on this host uses the database, so keep it on
+    # loopback rather than exposing port 5432 to the LAN/tailnet.
+    settings.listen_addresses = lib.mkForce "127.0.0.1";
     ensureDatabases = [ "wygiwyh" ];
     ensureUsers = [
       {
