@@ -161,13 +161,44 @@
         unit = "";
       };
       localServices = lib.filter (s: s.host == config.networking.hostName) inputs.self.services;
-      probeLines = lib.concatMapStringsSep "\n" (
-        s:
+      # Every service the *other* server hosts, probed over the tailnet: if a
+      # whole host (or its nginx) dies, the surviving host is the one that can
+      # still say so on the alerts topic.
+      remoteServices = lib.filter (s: s.host != config.networking.hostName) inputs.self.services;
+      hostIP = h: inputs.self.hosts.${h}.tailscaleIP or (throw "alerts module: ${h} has no tailscaleIP");
+      probeLine =
+        {
+          key,
+          label,
+          s,
+          base,
+          unit,
+        }:
         let
           p = probeFor s;
+          unitPart = if unit == "" then p.unit else unit;
         in
-        "${s.name}|${s.domain}|${p.path}|${p.ok}|${p.unit}"
-      ) localServices;
+        "${key}|${label}|${s.domain}|${base}|${p.path}|${p.ok}|${unitPart}";
+      probeLines = lib.concatStringsSep "\n" (
+        map
+          (s: probeLine {
+            key = s.name;
+            label = s.name;
+            inherit s;
+            base = "https://127.0.0.1";
+            unit = "";
+          })
+          localServices
+        ++ map
+          (s: probeLine {
+            key = "${s.host}-${s.name}";
+            label = "${s.host} ${s.name}";
+            inherit s;
+            base = "https://${hostIP s.host}";
+            unit = "-"; # remote unit state is not knowable from here
+          })
+          remoteServices
+      );
 
       # Availability watcher: probes every service this host serves through its
       # own nginx and reports down/recovered transitions, so a service that is
@@ -191,13 +222,14 @@
           threshold=3
           failed=0
 
-          while IFS='|' read -r name domain path ok unit; do
-            [ -n "$name" ] || continue
+          while IFS='|' read -r key label domain base path ok unit; do
+            [ -n "$key" ] || continue
+            url="$base$path"
             code=$(curl -sk -o /dev/null -m 10 -w '%{http_code}' \
-              -H "Host: $domain" "https://127.0.0.1$path" 2>/dev/null || true)
+              -H "Host: $domain" "$url" 2>/dev/null || true)
             [ -n "$code" ] || code=000
 
-            state_file="$state_dir/$name"
+            state_file="$state_dir/$key"
             reported=ok
             count=0
             if [ -f "$state_file" ]; then
@@ -208,8 +240,8 @@
 
             if printf '%s\n' "$code" | grep -Eq "^($ok)$"; then
               if [ "$reported" = down ]; then
-                if ntfy-alert -t "$host: $name recovered" -g white_check_mark \
-                    "$host: $name answers again ($code on https://$domain$path)."; then
+                if ntfy-alert -t "$host: $label recovered" -g white_check_mark \
+                    "$host: $label answers again ($code on $url)."; then
                   printf 'ok 0\n' > "$state_file"
                 else
                   failed=1
@@ -220,13 +252,13 @@
             else
               count=$((count + 1))
               if [ "$reported" != down ] && [ "$count" -ge "$threshold" ]; then
-                detail="last check got $code on https://$domain$path, $count bad checks in a row"
-                if [ -n "$unit" ]; then
+                detail="last check got $code on $url, $count bad checks in a row"
+                if [ -n "$unit" ] && [ "$unit" != "-" ]; then
                   state=$(systemctl is-active "$unit" 2>/dev/null || true)
                   detail="$detail; $unit is ''${state:-unknown}"
                 fi
-                if ntfy-alert -t "$host: $name down" -p high -g rotating_light \
-                    "$host: $name is not answering: $detail."; then
+                if ntfy-alert -t "$host: $label down" -p high -g rotating_light \
+                    "$host: $label is not answering: $detail."; then
                   printf 'down %s\n' "$count" > "$state_file"
                 else
                   failed=1
