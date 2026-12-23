@@ -56,10 +56,47 @@ in
     };
   };
 
+  # Nightly local copies of the database and receipts pasted into the app.
+  # They keep one previous copy each; they are not off-host backups.
+  services.postgresqlBackup = {
+    enable = true;
+    databases = [ "wygiwyh" ];
+    location = "/var/backup/wygiwyh";
+    startAt = "*-*-* 03:30:00";
+  };
+
   systemd.tmpfiles.rules = [
     "d /var/lib/wygiwyh 0750 root root - -"
     "d /var/lib/wygiwyh/media 0700 ${toString appUid} ${toString appGid} - -"
   ];
+
+  systemd.services.wygiwyh-media-backup = {
+    description = "Back up WYGIWYH attachments";
+    path = [
+      pkgs.gnutar
+      pkgs.gzip
+    ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      set -euo pipefail
+      umask 077
+      dst=/var/backup/wygiwyh
+      rm -f "$dst/media.prev.tar.gz"
+      if [ -f "$dst/media.tar.gz" ]; then
+        mv "$dst/media.tar.gz" "$dst/media.prev.tar.gz"
+      fi
+      tar -C /var/lib/wygiwyh -czf "$dst/media.in-progress.tar.gz" media
+      mv "$dst/media.in-progress.tar.gz" "$dst/media.tar.gz"
+    '';
+  };
+
+  systemd.timers.wygiwyh-media-backup = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "*-*-* 03:35:00";
+      Persistent = true;
+    };
+  };
 
   # Host networking lets Django reach PostgreSQL on the host's loopback; the
   # service is only reachable through nginx on the tailnet, and the firewall
