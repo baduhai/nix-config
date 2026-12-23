@@ -61,5 +61,11 @@
       host = "alexandria";
       public = false;
     }
+    {
+      name = "paperless";
+      domain = "paperless.baduhai.dev";
+      host = "alexandria";
+      public = false;
+    }
   ];
 }

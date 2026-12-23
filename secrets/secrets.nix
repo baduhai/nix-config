@@ -52,6 +52,11 @@ in
     rotterdam-user
     alexandria
   ];
+  "paperless-oidc.env.age".publicKeys = [
+    io-user
+    rotterdam-user
+    alexandria
+  ];
   "silverbullet-adminpass.age".publicKeys = [
     io-user
     rotterdam-user
