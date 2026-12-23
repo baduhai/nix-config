@@ -204,7 +204,7 @@
               read -r reported count < "$state_file" || true
             fi
             case "$reported" in ok|down) ;; *) reported=ok ;; esac
-            case "$count" in ''|*[!0-9]*) count=0 ;; esac
+            case "$count" in ""|*[!0-9]*) count=0 ;; esac
 
             if printf '%s\n' "$code" | grep -Eq "^($ok)$"; then
               if [ "$reported" = down ]; then
