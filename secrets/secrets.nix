@@ -65,4 +65,9 @@ in
     rotterdam-user
     alexandria
   ];
+  "wygiwyh-env.age".publicKeys = [
+    io-user
+    rotterdam-user
+    alexandria
+  ];
 }

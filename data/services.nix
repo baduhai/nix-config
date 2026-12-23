@@ -67,5 +67,11 @@
       host = "alexandria";
       public = false;
     }
+    {
+      name = "wygiwyh";
+      domain = "budget.baduhai.dev";
+      host = "alexandria";
+      public = false;
+    }
   ];
 }
