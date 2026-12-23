@@ -3,6 +3,7 @@
 {
   flake.modules.nixos.alerts =
     {
+      config,
       lib,
       pkgs,
       options,
@@ -100,6 +101,147 @@
           fi
         '';
       };
+
+      # How to recognise each service as healthy through this host's own nginx.
+      # Probes go to 127.0.0.1 with the service's Host header, i.e. the exact
+      # path a browser takes (nginx -> upstream), so a 502 from a dead upstream
+      # or an unpublished container port is caught, not just a failed unit.
+      # `unit` is only for the alert text: knowing whether systemd thinks the
+      # unit is active is what makes a silent 502 diagnosable from the phone.
+      probes = {
+        forgejo = {
+          path = "/api/v1/version";
+          ok = "200";
+          unit = "container@forgejo";
+        };
+        vaultwarden = {
+          path = "/alive";
+          ok = "200";
+          unit = "container@vaultwarden";
+        };
+        "pocket-id" = {
+          path = "/healthz";
+          ok = "204";
+          unit = "container@pocket-id";
+        };
+        fusion = {
+          path = "/";
+          ok = "200";
+          unit = "container@fusion";
+        };
+        nextcloud = {
+          path = "/status.php";
+          ok = "200";
+          unit = "container@nextcloud";
+        };
+        jellyfin = {
+          path = "/System/Info/Public";
+          ok = "200";
+          unit = "container@jellyfin";
+        };
+        ntfy = {
+          path = "/v1/health";
+          ok = "200";
+          unit = "container@ntfy";
+        };
+        paperless = {
+          path = "/";
+          ok = "30[0-9]";
+          unit = "container@paperless";
+        };
+        silverbullet = {
+          path = "/";
+          ok = "200";
+          unit = "podman-silverbullet";
+        };
+      };
+      probeFor = s: probes.${s.name} or {
+        path = "/";
+        ok = "2[0-9][0-9]|3[0-9][0-9]";
+        unit = "";
+      };
+      localServices = lib.filter (s: s.host == config.networking.hostName) inputs.self.services;
+      probeLines = lib.concatMapStringsSep "\n" (
+        s:
+        let
+          p = probeFor s;
+        in
+        "${s.name}|${s.domain}|${p.path}|${p.ok}|${p.unit}"
+      ) localServices;
+
+      # Availability watcher: probes every service this host serves through its
+      # own nginx and reports down/recovered transitions, so a service that is
+      # up by systemd's reckoning but unreachable to clients (the case a failed
+      # unit check cannot see) still reaches the alerts topic. Three bad checks
+      # in a row before alerting keeps a restart from paging; recovery is
+      # announced as soon as a probe passes again.
+      healthWatcher = pkgs.writeShellApplication {
+        name = "service-health-alert";
+        runtimeInputs = [
+          pkgs.coreutils
+          pkgs.curl
+          pkgs.gnugrep
+          pkgs.systemd
+          ntfyAlert
+        ];
+        text = ''
+          host=$(uname -n)
+          state_dir=/var/lib/service-health-alert
+          mkdir -p "$state_dir"
+          threshold=3
+          failed=0
+
+          while IFS='|' read -r name domain path ok unit; do
+            [ -n "$name" ] || continue
+            code=$(curl -sk -o /dev/null -m 10 -w '%{http_code}' \
+              -H "Host: $domain" "https://127.0.0.1$path" 2>/dev/null || true)
+            [ -n "$code" ] || code=000
+
+            state_file="$state_dir/$name"
+            reported=ok
+            count=0
+            if [ -f "$state_file" ]; then
+              read -r reported count < "$state_file" || true
+            fi
+            case "$reported" in ok|down) ;; *) reported=ok ;; esac
+            case "$count" in ''|*[!0-9]*) count=0 ;; esac
+
+            if printf '%s\n' "$code" | grep -Eq "^($ok)$"; then
+              if [ "$reported" = down ]; then
+                if ntfy-alert -t "$host: $name recovered" -g white_check_mark \
+                    "$host: $name answers again ($code on https://$domain$path)."; then
+                  printf 'ok 0\n' > "$state_file"
+                else
+                  failed=1
+                fi
+              else
+                printf 'ok 0\n' > "$state_file"
+              fi
+            else
+              count=$((count + 1))
+              if [ "$reported" != down ] && [ "$count" -ge "$threshold" ]; then
+                detail="last check got $code on https://$domain$path, $count bad checks in a row"
+                if [ -n "$unit" ]; then
+                  state=$(systemctl is-active "$unit" 2>/dev/null || true)
+                  detail="$detail; $unit is ''${state:-unknown}"
+                fi
+                if ntfy-alert -t "$host: $name down" -p high -g rotating_light \
+                    "$host: $name is not answering: $detail."; then
+                  printf 'down %s\n' "$count" > "$state_file"
+                else
+                  failed=1
+                fi
+              else
+                printf '%s %s\n' "$reported" "$count" > "$state_file"
+              fi
+            fi
+          done <<'PROBES'
+          ${probeLines}
+          PROBES
+
+          [ "$failed" -eq 0 ]
+        '';
+      };
     in
     lib.mkMerge [
       {
@@ -130,11 +272,48 @@
             AccuracySec = "10s";
           };
         };
+
+        systemd.services.service-health-alert = {
+          description = "Probe local service endpoints and report down/recovered to ntfy";
+          wantedBy = [ "multi-user.target" ];
+          after = [
+            "network-online.target"
+            "nginx.service"
+          ];
+          wants = [
+            "network-online.target"
+            "nginx.service"
+          ];
+          serviceConfig = {
+            Type = "oneshot";
+            StateDirectory = "service-health-alert";
+            ExecStart = "${healthWatcher}/bin/service-health-alert";
+            ProtectHome = true;
+            PrivateTmp = true;
+            NoNewPrivileges = true;
+          };
+        };
+
+        systemd.timers.service-health-alert = {
+          description = "Watch local service availability";
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            Unit = "service-health-alert.service";
+            # First check waits for containers to come up after a boot; three
+            # failed checks are needed before an alert, so this leaves ~5 min.
+            OnBootSec = "3min";
+            OnUnitActiveSec = "1min";
+            AccuracySec = "10s";
+          };
+        };
       }
       # trantor's root is ephemeral: keep the "already alerted" state across
       # reboots so a persistent failure does not re-notify every boot.
       (lib.optionalAttrs (options ? environment.persistence) {
-        environment.persistence.main.directories = [ "/var/lib/systemd-failure-alert" ];
+        environment.persistence.main.directories = [
+          "/var/lib/systemd-failure-alert"
+          "/var/lib/service-health-alert"
+        ];
       })
     ];
 }
