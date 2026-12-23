@@ -20,6 +20,22 @@
             "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
           ];
         };
+
+        # Kyllene isn't on Flathub; the release bundles live in its own repo.
+        services.flatpak = {
+          remotes = [
+            {
+              name = "kyllene";
+              location = "https://kyllene.app/kyllene.flatpakrepo";
+            }
+          ];
+          packages = [
+            {
+              appId = "app.kyllene.Kyllene";
+              origin = "kyllene";
+            }
+          ];
+        };
       };
     homeManager.ai =
       {
