@@ -22,7 +22,8 @@
           current=$(readlink -f /run/current-system)
           booted=$(readlink -f /run/booted-system)
           profile=$(readlink -f /nix/var/nix/profiles/system)
-          gen=$(basename "$profile" | sed -n 's/^system-\([0-9][0-9]*\)-link$/\1/p')
+          # The profile symlink itself is system-<N>-link; -f already resolved it.
+          gen=$(readlink /nix/var/nix/profiles/system | sed -n 's/^system-\([0-9][0-9]*\)-link$/\1/p')
           gen="''${gen:-0}"
           activated=$(stat -c %Y "/nix/var/nix/profiles/system-$gen-link" 2>/dev/null || echo 0)
           pending=0
