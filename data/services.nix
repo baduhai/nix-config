@@ -9,6 +9,11 @@
     trantor = {
       tailscaleIP = "100.108.5.90";
     };
+    # Phone running Hermes; not a service host, but Prometheus scrapes its
+    # node_exporter over the tailnet.
+    terry = {
+      tailscaleIP = "100.77.86.15";
+    };
   };
 
   services = [
@@ -70,6 +75,12 @@
     {
       name = "wygiwyh";
       domain = "budget.baduhai.dev";
+      host = "alexandria";
+      public = false;
+    }
+    {
+      name = "grafana";
+      domain = "grafana.baduhai.dev";
       host = "alexandria";
       public = false;
     }

@@ -70,4 +70,19 @@ in
     rotterdam-user
     alexandria
   ];
+  "grafana-oidc-secret.age".publicKeys = [
+    io-user
+    rotterdam-user
+    alexandria
+  ];
+  "grafana-secret-key.age".publicKeys = [
+    io-user
+    rotterdam-user
+    alexandria
+  ];
+  "grafana-admin-password.age".publicKeys = [
+    io-user
+    rotterdam-user
+    alexandria
+  ];
 }

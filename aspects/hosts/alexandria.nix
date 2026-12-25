@@ -14,6 +14,7 @@ in
       # other aspects
       fwupd
       alerts
+      monitoring-node
       nixos-containers
       podman
     ];

@@ -15,6 +15,7 @@ in
       server
       # other aspects
       alerts
+      monitoring-node
       nixos-containers
     ];
   };
