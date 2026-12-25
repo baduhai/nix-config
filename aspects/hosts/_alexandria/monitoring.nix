@@ -19,6 +19,18 @@ let
   ) services;
   oidcBase = "https://${pocketId.domain}";
 
+  # Hosted by terry's tailscale serve (not a data/services.nix entry: it is not
+  # a service the tailnet is meant to discover), probed so the dashboard shows
+  # whether the phone's Hermes Webapp is answering.
+  extraProbes = [
+    {
+      name = "hermes";
+      host = "terry";
+      domain = "terry.penguin-chicken.ts.net";
+      path = "/";
+    }
+  ];
+
   # Same probe paths the alert module uses, so the dashboard and the pages
   # agree on what "up" means for each app.
   probePaths = {
@@ -149,7 +161,14 @@ in
             host = s.host;
             domain = s.domain;
           };
-        }) services;
+        }) services ++ map (e: {
+          targets = [ "https://${e.domain}${e.path}" ];
+          labels = {
+            service = e.name;
+            host = e.host;
+            domain = e.domain;
+          };
+        }) extraProbes;
         relabel_configs = [
           {
             source_labels = [ "__address__" ];

@@ -1199,9 +1199,14 @@
             "selected": false,
             "text": "Grafana",
             "value": "grafana"
+          },
+          {
+            "selected": false,
+            "text": "Hermes",
+            "value": "hermes"
           }
         ],
-        "query": "Forgejo : forgejo, Vaultwarden : vaultwarden, Pocket ID : pocket-id, Fusion : fusion, Nextcloud : nextcloud, Jellyfin : jellyfin, ntfy : ntfy, Paperless : paperless, SilverBullet : silverbullet, WYGIWYH : wygiwyh, Grafana : grafana",
+        "query": "Forgejo : forgejo, Vaultwarden : vaultwarden, Pocket ID : pocket-id, Fusion : fusion, Nextcloud : nextcloud, Jellyfin : jellyfin, ntfy : ntfy, Paperless : paperless, SilverBullet : silverbullet, WYGIWYH : wygiwyh, Grafana : grafana, Hermes : hermes",
         "skipUrlSync": false,
         "type": "custom"
       }

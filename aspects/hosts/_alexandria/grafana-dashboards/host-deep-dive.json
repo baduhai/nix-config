@@ -1192,7 +1192,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max by (mountpoint) (100 * (1 - node_filesystem_avail_bytes{host=\"$host\",fstype=~\"ext4|xfs|btrfs|vfat|ntfs|zfs\"} / node_filesystem_size_bytes{host=\"$host\",fstype=~\"ext4|xfs|btrfs|vfat|ntfs|zfs\"}))",
+          "expr": "max by (mountpoint) (100 * (1 - node_filesystem_avail_bytes{host=\"$host\",mountpoint!=\"/nix/store\",fstype=~\"ext4|xfs|btrfs|vfat|ntfs|zfs\"} / node_filesystem_size_bytes{host=\"$host\",mountpoint!=\"/nix/store\",fstype=~\"ext4|xfs|btrfs|vfat|ntfs|zfs\"}))",
           "instant": true,
           "range": false,
           "refId": "A",
@@ -1719,7 +1719,7 @@
           "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": false
         },
         "mergeValues": true,
         "rowHeight": 0.7,
