@@ -822,7 +822,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Days until the TLS certificate expires; ACME renews at 30 days.",
+      "description": "Days until the TLS certificate expires; ACME renews around 30 days left.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -878,7 +878,9 @@
               }
             ]
           },
-          "unit": "d"
+          "unit": "none",
+          "decimals": 0,
+          "min": 0
         },
         "overrides": [
           {
@@ -927,7 +929,7 @@
           "legendFormat": "days left"
         }
       ],
-      "title": "Certificate expiry",
+      "title": "Certificate expiry \u00b7 days left",
       "type": "timeseries",
       "id": 12,
       "gridPos": {

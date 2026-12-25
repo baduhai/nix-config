@@ -505,7 +505,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Non-idle CPU time, split by mode and stacked. Busy = sum of the bands.",
+      "description": "Non-idle CPU time split by mode, normalised so 100% = all cores busy (matches the CPU busy stat above).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -554,7 +554,8 @@
             ]
           },
           "unit": "percent",
-          "min": 0
+          "min": 0,
+          "max": 100
         },
         "overrides": []
       },
@@ -580,7 +581,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (mode) (rate(node_cpu_seconds_total{host=\"$host\",mode!=\"idle\"}[$__rate_interval])) * 100",
+          "expr": "sum by (mode) (rate(node_cpu_seconds_total{host=\"$host\",mode!=\"idle\"}[$__rate_interval])) * 100 / scalar(count(count by (cpu) (node_cpu_seconds_total{host=\"$host\",mode=\"idle\"})))",
           "instant": false,
           "range": true,
           "refId": "A",
