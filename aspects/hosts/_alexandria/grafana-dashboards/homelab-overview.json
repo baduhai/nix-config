@@ -64,13 +64,35 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "node_exporter targets answering Prometheus (3 hosts).",
+      "description": "node_exporter targets answering Prometheus (alexandria, trantor, terry).",
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "thresholds"
           },
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "index": 0,
+                  "text": "0 / 3"
+                },
+                "1": {
+                  "index": 1,
+                  "text": "1 / 3"
+                },
+                "2": {
+                  "index": 2,
+                  "text": "2 / 3"
+                },
+                "3": {
+                  "index": 3,
+                  "text": "3 / 3"
+                }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -134,13 +156,71 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "HTTPS probes passing from alexandria's blackbox_exporter.",
+      "description": "HTTPS probes passing from alexandria's blackbox_exporter (all services + Hermes).",
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "thresholds"
           },
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "index": 0,
+                  "text": "0 / 12"
+                },
+                "1": {
+                  "index": 1,
+                  "text": "1 / 12"
+                },
+                "2": {
+                  "index": 2,
+                  "text": "2 / 12"
+                },
+                "3": {
+                  "index": 3,
+                  "text": "3 / 12"
+                },
+                "4": {
+                  "index": 4,
+                  "text": "4 / 12"
+                },
+                "5": {
+                  "index": 5,
+                  "text": "5 / 12"
+                },
+                "6": {
+                  "index": 6,
+                  "text": "6 / 12"
+                },
+                "7": {
+                  "index": 7,
+                  "text": "7 / 12"
+                },
+                "8": {
+                  "index": 8,
+                  "text": "8 / 12"
+                },
+                "9": {
+                  "index": 9,
+                  "text": "9 / 12"
+                },
+                "10": {
+                  "index": 10,
+                  "text": "10 / 12"
+                },
+                "11": {
+                  "index": 11,
+                  "text": "11 / 12"
+                },
+                "12": {
+                  "index": 12,
+                  "text": "12 / 12"
+                }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -154,7 +234,7 @@
               },
               {
                 "color": "#22c55e",
-                "value": 11
+                "value": 12
               }
             ]
           },
@@ -278,7 +358,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Hosts running a generation other than the booted one.",
+      "description": "Hosts whose running generation differs from the booted one; a switch needs a reboot to fully land.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -294,9 +374,19 @@
                   "text": "CLEAR"
                 },
                 "1": {
-                  "color": "#ef4444",
+                  "color": "#fbbf24",
                   "index": 1,
-                  "text": "PENDING"
+                  "text": "1 host"
+                },
+                "2": {
+                  "color": "#fbbf24",
+                  "index": 2,
+                  "text": "2 hosts"
+                },
+                "3": {
+                  "color": "#fbbf24",
+                  "index": 3,
+                  "text": "3 hosts"
                 }
               }
             }
@@ -309,7 +399,7 @@
                 "value": null
               },
               {
-                "color": "#ef4444",
+                "color": "#fbbf24",
                 "value": 1
               }
             ]
@@ -1036,7 +1126,7 @@
       "type": "stat",
       "id": 9,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 4,
         "x": 0,
         "y": 11
@@ -1121,7 +1211,7 @@
       "type": "stat",
       "id": 10,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 4,
         "x": 4,
         "y": 11
@@ -1206,7 +1296,7 @@
       "type": "stat",
       "id": 11,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 4,
         "x": 8,
         "y": 11
@@ -1291,7 +1381,7 @@
       "type": "stat",
       "id": 12,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 4,
         "x": 12,
         "y": 11
@@ -1376,7 +1466,7 @@
       "type": "stat",
       "id": 13,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 4,
         "x": 16,
         "y": 11
@@ -1461,7 +1551,7 @@
       "type": "stat",
       "id": 14,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 4,
         "x": 20,
         "y": 11
@@ -1546,10 +1636,10 @@
       "type": "stat",
       "id": 15,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 4,
         "x": 0,
-        "y": 15
+        "y": 14
       }
     },
     {
@@ -1631,10 +1721,10 @@
       "type": "stat",
       "id": 16,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 4,
         "x": 4,
-        "y": 15
+        "y": 14
       }
     },
     {
@@ -1716,10 +1806,10 @@
       "type": "stat",
       "id": 17,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 4,
         "x": 8,
-        "y": 15
+        "y": 14
       }
     },
     {
@@ -1801,10 +1891,10 @@
       "type": "stat",
       "id": 18,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 4,
         "x": 12,
-        "y": 15
+        "y": 14
       }
     },
     {
@@ -1886,10 +1976,10 @@
       "type": "stat",
       "id": 19,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 4,
         "x": 16,
-        "y": 15
+        "y": 14
       }
     },
     {
@@ -1971,10 +2061,10 @@
       "type": "stat",
       "id": 20,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 4,
         "x": 20,
-        "y": 15
+        "y": 14
       }
     },
     {
@@ -2051,10 +2141,10 @@
       "type": "state-timeline",
       "id": 21,
       "gridPos": {
-        "h": 11,
+        "h": 10,
         "w": 24,
         "x": 0,
-        "y": 19
+        "y": 17
       }
     },
     {
@@ -2063,7 +2153,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 30
+        "y": 27
       },
       "id": 22,
       "panels": [],
@@ -2178,7 +2268,7 @@
       "options": {
         "legend": {
           "calcs": [
-            "lastNotNull",
+            "last",
             "max"
           ],
           "displayMode": "table",
@@ -2235,7 +2325,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 31
+        "y": 28
       }
     },
     {
@@ -2346,7 +2436,7 @@
       "options": {
         "legend": {
           "calcs": [
-            "lastNotNull",
+            "last",
             "max"
           ],
           "displayMode": "table",
@@ -2403,7 +2493,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 31
+        "y": 28
       }
     },
     {
@@ -2512,7 +2602,7 @@
       "options": {
         "legend": {
           "calcs": [
-            "lastNotNull",
+            "last",
             "max"
           ],
           "displayMode": "table",
@@ -2569,7 +2659,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 39
+        "y": 36
       }
     },
     {
@@ -2663,7 +2753,7 @@
       "options": {
         "legend": {
           "calcs": [
-            "lastNotNull",
+            "last",
             "max"
           ],
           "displayMode": "table",
@@ -2708,7 +2798,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 39
+        "y": 36
       }
     },
     {
@@ -2717,7 +2807,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 47
+        "y": 44
       },
       "id": 27,
       "panels": [],
@@ -2823,7 +2913,7 @@
         "h": 6,
         "w": 12,
         "x": 0,
-        "y": 48
+        "y": 45
       }
     },
     {
@@ -2913,7 +3003,7 @@
         "h": 6,
         "w": 12,
         "x": 12,
-        "y": 48
+        "y": 45
       }
     },
     {
@@ -2922,7 +3012,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 54
+        "y": 51
       },
       "id": 30,
       "panels": [],
@@ -2996,7 +3086,7 @@
         "h": 5,
         "w": 8,
         "x": 0,
-        "y": 55
+        "y": 52
       }
     },
     {
@@ -3062,7 +3152,7 @@
         "h": 5,
         "w": 8,
         "x": 8,
-        "y": 55
+        "y": 52
       }
     },
     {
@@ -3128,7 +3218,7 @@
         "h": 5,
         "w": 8,
         "x": 16,
-        "y": 55
+        "y": 52
       }
     }
   ],

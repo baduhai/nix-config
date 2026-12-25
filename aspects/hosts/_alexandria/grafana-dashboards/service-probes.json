@@ -591,7 +591,7 @@
       "options": {
         "legend": {
           "calcs": [
-            "lastNotNull",
+            "last",
             "mean",
             "max"
           ],
@@ -901,7 +901,7 @@
       "options": {
         "legend": {
           "calcs": [
-            "lastNotNull",
+            "last",
             "max"
           ],
           "displayMode": "table",
@@ -1010,7 +1010,7 @@
       "options": {
         "legend": {
           "calcs": [
-            "lastNotNull",
+            "last",
             "max"
           ],
           "displayMode": "table",
