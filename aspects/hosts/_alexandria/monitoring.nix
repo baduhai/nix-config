@@ -37,7 +37,8 @@ let
 
   prometheusPort = 9090;
   blackboxPort = 9115;
-  grafanaPort = 3000;
+  # 3000 is silverbullet's podman publish, 3001 is wygiwyh — keep Grafana clear.
+  grafanaPort = 3030;
   nodePort = 9100;
 
   # Dashboards live next to this module; the store copy is the provisioning
