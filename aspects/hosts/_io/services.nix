@@ -20,7 +20,7 @@
             f9 = "play";
             f10 = "timeout(nextsong, 200, previoussong)";
             f13 = "delete";
-            "102nd" = "layer(function)";
+            "102nd" = "overload(function, C-/)";
           };
           shift = {
             leftshift = "capslock";
