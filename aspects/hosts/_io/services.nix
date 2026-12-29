@@ -7,6 +7,9 @@
       keyboards.main = {
         ids = [ "0001:0001" ];
         settings = {
+          # Clear the oneshot layer promptly after releasing 102nd, so tapping
+          # it does not leave the function layer active for the next key.
+          global.oneshot_timeout = 1;
           main = {
             meta = "overload(meta, esc)";
             f1 = "back";
@@ -20,13 +23,13 @@
             f9 = "play";
             f10 = "timeout(nextsong, 200, previoussong)";
             f13 = "delete";
-            "102nd" = "overload(function, C-/)";
+            "102nd" = "oneshotk(function, C-/)";
           };
           shift = {
             leftshift = "capslock";
             rightshift = "capslock";
           };
-          function = {
+          "function:C" = {
             escape = "f1";
             f1 = "f2";
             f2 = "f3";
